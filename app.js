@@ -1,74 +1,91 @@
 (function(){
 'use strict';
-var K=window.KURUMA,form=document.getElementById('f'),out=document.getElementById('out'),a={},started=false,stale=document.getElementById('stale');
+var K=window.KURUMA,tick={},at=0,form=document.getElementById('f'),out=document.getElementById('out'),a={},started=false;
 if(!K||!form)return;
 var ev=function(n,p){if(window.gtag)window.gtag('event',n,p||{})};
 var el=function(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 function src(k){var s=K.SRC[k],l=el('a','',s[0]+'「'+s[1].replace(/&amp;/g,'&')+'」');l.href=s[2];l.target='_blank';l.rel='noopener';l.appendChild(el('span','vh','（新しいウィンドウ）'));return l}
-function box(q,i){
-  var fs=el('fieldset','q');fs.dataset.k=q.k;
-  var lg=el('legend');lg.appendChild(el('span','no',''));lg.appendChild(document.createTextNode(q.t));fs.appendChild(lg);
-  if(q.h){var h=el('p','hint',q.h);h.id='h-'+q.k;fs.appendChild(h);fs.setAttribute('aria-describedby',h.id)}
-  var g=el('div','opts');
-  q.o.forEach(function(o){var l=el('label','opt'),n=el('input');n.type='radio';n.name=q.k;n.value=o[0];l.appendChild(n);l.appendChild(el('span','',o[1]));g.appendChild(l)});
-  fs.appendChild(g);var er=el('p','err','この質問に答えてください。');er.hidden=true;er.id='e-'+q.k;fs.appendChild(er);return fs}
-K.Q.forEach(function(q){document.getElementById('qs').appendChild(box(q))});
-function sync(){
-  var v=K.visible(a).map(function(q){return q.k}),n=0;
-  form.querySelectorAll('.q').forEach(function(fs){var on=v.indexOf(fs.dataset.k)>=0;fs.hidden=!on;fs.disabled=!on;if(on)fs.querySelector('.no').textContent=(++n)+'. '});
+/* 1問ずつ出す。答えた質問は、今の質問の下に並べる(上に置くと今の質問が見つけにくい) */
+var tool=form.closest('.tool'),SH={car:'車',owner:'所有者',will:'本人の判断',pay:'支払い',addr:'住所',name:'名前',shaken:'車検',buyer:'売る店'};
+function answers(skip){
+  var ul=el('ul','ans');
+  K.visible(a).forEach(function(q){if(!a[q.k]||q.k===skip)return;
+    var li=el('li'),b=el('button','lnk np','変える');li.appendChild(el('span','',SH[q.k]+': '+K.label(q.k,a[q.k])));b.type='button';b.setAttribute('aria-label',SH[q.k]+'の答えを変える');b.onclick=function(){go(q.k)};li.appendChild(b);ul.appendChild(li)});
+  return ul.children.length?ul:null}
+function show(k,quiet){
+  var v=K.visible(a),n=0;v.forEach(function(q,i){if(q.k===k)n=i});var q=v[n];
+  out.hidden=true;tool.hidden=false;document.body.classList.remove('has');form.textContent='';
+  var no=el('p','no',(n+1)+'問目');no.id='qn';form.appendChild(no);
+  var h=el('h3','qt',q.t);h.id='qt';h.tabIndex=-1;h.setAttribute('aria-describedby',q.h?'qn qh':'qn');form.appendChild(h);
+  if(q.h){var p=el('p','hint',q.h);p.id='qh';form.appendChild(p)}
+  var g=el('div','opts'+(q.k==='car'?' two':''));g.setAttribute('role','group');g.setAttribute('aria-labelledby','qt');
+  q.o.forEach(function(o){var b=el('button','opt'+(a[q.k]===o[0]?' was':'')),t=o[1].split('（');b.type='button';b.dataset.v=o[0];
+    if(q.k==='car'){b.className+=' plate '+o[0];b.appendChild(el('span','',t[0]));b.appendChild(el('small','',t[1]?t[1].replace('）',''):'白いナンバーもある'))}else b.textContent=o[1];
+    if(a[q.k]===o[0])b.appendChild(el('span','pv','前に選んだ答え'));
+    b.onclick=function(){
+      /* 2度押しの2回目が、入れ替わった次の質問の答えにならないように */
+      if(Date.now()-at<500)return;
+      /* 所有者が変わったら、前の人について答えた事と、付けた印を捨てる */
+      if(q.k==='owner'&&a.owner!==o[0]){['will','pay','addr','name'].forEach(function(x){delete a[x]});tick={}}
+      if(!started){started=true;ev('tool_start')}a[q.k]=o[0];var m=K.missing(a);m.length?go(m[0]):finish()};g.appendChild(b)});
+  form.appendChild(g);
+  if(n){var bk=el('button','lnk','前の質問に戻る');bk.type='button';bk.onclick=function(){go(v[n-1].k)};form.appendChild(bk)}
+  var d=answers(q.k);if(d)form.appendChild(d);
+  if(!quiet){at=Date.now();h.focus({preventScroll:true});tool.scrollIntoView()}
 }
-form.addEventListener('change',function(e){
-  if(!started){started=true;ev('tool_start')}
-  a[e.target.name]=e.target.value;var fs=e.target.closest('.q');fs.querySelector('.err').hidden=true;fs.classList.remove('bad');sync();
-  /* 古い結果を読んだり印刷したりしないように、選び直したら結果を隠す */
-  if(!out.hidden){out.hidden=true;document.body.classList.remove('has');stale.hidden=false}
-});
+/* ブラウザの「戻る」で前の質問に戻れるように、質問ごとに履歴を足す。答えはURLに入れない */
+function go(k){history.pushState({k:k},'');show(k)}
+function finish(){history.pushState({k:'out'},'');var r=K.plan(a);render(r);ev('list_view',{car:r.a.car,buyer:r.a.buyer})}
+addEventListener('popstate',function(e){
+  var k=e.state&&e.state.k;if(!k)return;var m=K.missing(a);
+  if(k==='out'&&!m.length){if(out.hidden)render(K.plan(a));return}
+  /* まだ答えていない質問より先には行かない */
+  var v=K.visible(a).map(function(q){return q.k}),i=v.indexOf(k);
+  show(i<0||m.length&&i>v.indexOf(m[0])?m[0]||'car':k)});
 function list(t,items,cls){var o=el(t,cls);items.forEach(function(x){o.appendChild(el('li','',x))});return o}
 function sec(h,node,id){var s=el('section','rs'),t=el('h3','',h);if(id)t.id=id;s.appendChild(t);if(node)s.appendChild(node);return s}
 function docs(r){
-  var w=el('div');
-  ['A','X','B','C'].forEach(function(g){
+  var w=el('div'),n=el('p','count np');n.setAttribute('role','status');
+  function count(){var c=w.querySelectorAll(':checked').length;n.textContent=c?'そろった物: '+c+'個':'そろった物に、印を付けられます。'}
+  w.appendChild(n);w.appendChild(el('p','note np','印は、この画面を閉じると消えます。残す時は、下の「印刷する」を使ってください。'));
+  w.appendChild(el('p','note','「公式の一覧」は国土交通省・軽自動車検査協会の案内にある物、「店が求める例」は買取店の案内にある物、「場合による」は当てはまる時だけの物です。'));
+  /* 軽は、確実に要る車検証を先に。店に言われたら取る物は後 */
+  var kq=r.a.car==='kei'&&r.a.owner!=='dead';
+  (kq?['X','B','A','C']:['A','X','B','C']).forEach(function(g){
     var d=r.docs.filter(function(k){return K.DOC[k].g===g});if(!d.length)return;
-    w.appendChild(el('h4','',g==='A'&&r.a.car==='kei'&&r.a.owner!=='dead'?'店に「要る」と言われたら、取りに行く物':K.G[g]));var ul=el('ul','docs');
-    d.forEach(function(k){var D=K.DOC[k],li=el('li'),p=el('p','dn');p.appendChild(el('span','ck','')).setAttribute('aria-hidden','true');p.appendChild(el('strong','',D.n));p.appendChild(el('span','mk m-'+D.m,K.M[D.m]));li.appendChild(p);
+    w.appendChild(el('h4','',g==='A'&&kq?'店に「要る」と言われたら、取りに行く物':K.G[g]));var ul=el('ul','docs');
+    d.forEach(function(k){var D=K.DOC[k],li=el('li'),l=el('label'),c0=el('input'),t=el('span','',D.n);c0.type='checkbox';c0.checked=!!tick[k];c0.onchange=function(){tick[k]=c0.checked;count()};t.appendChild(el('span','mk m-'+D.m,K.M[D.m]));l.appendChild(c0);l.appendChild(t);li.appendChild(l);
       li.appendChild(el('p','dw','どこで: '+D.w));li.appendChild(el('p','dt',D.t));
       var s=D.s||[];if(s.every(function(x){return r.more.indexOf(x)>=0}))s=[];var c=el('p','src','出典: ');if(s.length)s.forEach(function(x,i){if(i)c.appendChild(document.createTextNode('、'));c.appendChild(src(x))}),li.appendChild(c);ul.appendChild(li)});
     w.appendChild(ul)});
-  w.appendChild(el('p','note','「公式の一覧」は国土交通省・軽自動車検査協会の案内にある物、「店が求める例」は買取店の案内にある物、「場合による」は当てはまる時だけの物です。車庫証明、名義変更の申請書、手数料は、ふつう買う側が用意します。'));
-  return w}
+  w.appendChild(el('p','note','車庫証明、名義変更の申請書、手数料は、ふつう買う側が用意します。'));
+  count();return w}
 function render(r){
   out.textContent='';
-  var h=el('h2','','選んだ条件に当てはまる、書類と順番');h.id='rh';h.tabIndex=-1;out.appendChild(h);
-  out.appendChild(el('p','head',r.head));
-  var dl=el('ul','cond'),pre={owner:'所有者: ',will:'本人の判断: ',pay:'支払い: ',addr:'住所: ',name:'名前: ',shaken:'車検: ',buyer:'売る店: '};
-  K.visible(r.a).forEach(function(q){dl.appendChild(el('li','',(pre[q.k]||'')+K.label(q.k,r.a[q.k])))});
-  out.appendChild(dl);
-  out.appendChild(sec('今日やる事',list('ol',r.today,'steps now')));
+  var top=el('div','road'),h=el('h2','','選んだ条件に当てはまる、書類と順番');h.id='rh';h.tabIndex=-1;top.appendChild(h);
+  top.appendChild(el('p','head',r.head));
+  var de=el('details'),cs='選んだ答え: '+K.visible(r.a).map(function(q){return SH[q.k]+': '+K.label(q.k,r.a[q.k])}).join('、');
+  de.className='np';de.appendChild(el('summary','','選んだ答えを見る・変える'));de.appendChild(answers());top.appendChild(de);top.appendChild(el('p','po',cs));
+  var td=el('div','plate today '+r.a.car);td.appendChild(el('h3','','今日やる事'));td.appendChild(list('ol',r.today));top.appendChild(td);out.appendChild(top);
+  out.appendChild(el('p','note lim','国土交通省と軽自動車検査協会の案内を、選んだ条件で絞って並べています。個別の事情の判断や、書類の作成・提出の代行はしていません。買取店や窓口で、ほかの書類を求められることがあります。'));
+  var cols=el('div','cols'+(r.stop?' one':'')),side=el('div');
   var st=list('ol',r.steps,'steps');st.start=r.today.length+1;st.style.counterReset='s '+r.today.length;
-  out.appendChild(sec('そのあとの順番',st));
-  out.appendChild(el('p','note','国土交通省と軽自動車検査協会の案内を、選んだ条件で絞って並べています。個別の事情の判断や、書類の作成・提出の代行はしていません。買取店や窓口で、ほかの書類を求められることがあります。'));
+  var s1=sec('そのあとの順番',st);s1.className+=' a1';cols.appendChild(s1);
+  if(!r.stop){var s2=sec(r.a.owner==='unknown'?'先に探しておく物':'書類の一覧',docs(r));s2.className+=' a2';cols.appendChild(s2)}
+  side.className='a3';cols.appendChild(side);out.appendChild(cols);
   if(!r.stop){
-    out.appendChild(sec(r.a.owner==='unknown'?'先に探しておく物':'書類の一覧',docs(r)));
     var c=el('div'),pre=el('pre','ask',r.ask),b=el('button','b','この文をコピー'),m=el('p','msg');b.type='button';m.setAttribute('role','status');
     b.onclick=function(){ev('copy');var ng=function(){var s=getSelection(),g=document.createRange();g.selectNodeContents(pre);s.removeAllRanges();s.addRange(g);m.textContent='コピーできませんでした。文を選んだので、そのままコピーしてください。'};if(!navigator.clipboard)return ng();navigator.clipboard.writeText(r.ask).then(function(){m.textContent='コピーしました。'},ng)};
-    c.appendChild(pre);c.appendChild(b);c.appendChild(m);out.appendChild(sec('店に聞く文',c));
+    c.appendChild(pre);c.appendChild(b);c.appendChild(m);side.appendChild(sec('店に聞く文',c));
   }
-  if(r.open.length)out.appendChild(sec('まだ決められない事',list('ul',r.open,'plain')));
+  if(r.open.length)side.appendChild(sec('まだ決められない事',list('ul',r.open,'plain')));
   var ul=el('ul','plain');r.more.forEach(function(k){var li=el('li');li.appendChild(src(k));ul.appendChild(li)});
-  var d=el('div');d.appendChild(ul);var p=el('p');p.appendChild(document.createTextNode('くわしい説明: '));r.link.forEach(function(x,i){if(i)p.appendChild(document.createTextNode('、'));var l=el('a','',x[1]);l.href=x[0]+'.html';p.appendChild(l)});d.appendChild(p);out.appendChild(sec('元になった案内と、くわしい説明',d));
+  var d=el('div');d.appendChild(ul);var p=el('p');p.appendChild(document.createTextNode('くわしい説明: '));r.link.forEach(function(x,i){if(i)p.appendChild(document.createTextNode('、'));var l=el('a','',x[1]);l.href=x[0]+'.html';l.target='_blank';l.rel='noopener';l.appendChild(el('span','vh','（新しいウィンドウ）'));p.appendChild(l)});d.appendChild(p);out.appendChild(sec('元になった案内と、くわしい説明',d));
   var row=el('div','row np'),pb=el('button','b','印刷する'),rb=el('button','b','最初からやり直す');pb.type=rb.type='button';
   pb.onclick=function(){ev('print_click');window.print()};
-  rb.onclick=function(){a={};form.reset();sync();form.querySelectorAll('.err').forEach(function(x){x.hidden=true});form.querySelectorAll('.bad').forEach(function(x){x.classList.remove('bad')});out.hidden=true;stale.hidden=true;document.body.classList.remove('has');form.scrollIntoView();form.querySelector('input').focus()};
+  rb.onclick=function(){a={};tick={};go('car')};
   row.appendChild(pb);row.appendChild(rb);out.appendChild(row);
-  out.hidden=false;stale.hidden=true;document.body.classList.add('has');h.focus({preventScroll:true});out.scrollIntoView();
+  tool.hidden=true;out.hidden=false;document.body.classList.add('has');h.focus({preventScroll:true});out.scrollIntoView();
 }
-form.addEventListener('submit',function(e){
-  e.preventDefault();var m=K.missing(a);
-  form.querySelectorAll('.q').forEach(function(fs){var b=m.indexOf(fs.dataset.k)>=0;fs.classList.toggle('bad',b);fs.querySelector('.err').hidden=!b;
-    var d=[fs.querySelector('.hint')?'h-'+fs.dataset.k:'',b?'e-'+fs.dataset.k:''].filter(Boolean).join(' ');d?fs.setAttribute('aria-describedby',d):fs.removeAttribute('aria-describedby')});
-  if(m.length){var x=form.querySelector('.q[data-k="'+m[0]+'"]');x.scrollIntoView();x.querySelector('input').focus({preventScroll:true});return}
-  var r=K.plan(a);render(r);ev('list_view',{car:r.a.car,buyer:r.a.buyer});
-});
-/* 戻るで復元された選択を捨てて、画面と中身をそろえる */
-form.reset();sync();form.hidden=false;
+history.replaceState({k:'car'},'');show('car',true);form.hidden=false;
 })();
