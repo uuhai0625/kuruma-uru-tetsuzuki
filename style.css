@@ -76,3 +76,5 @@ h1{font-size:1.42rem}.card{padding:16px 15px}.opts{grid-template-columns:minmax(
 body{background:#fff;font-size:10.5pt;line-height:1.55}header,footer,nav,.np,.skip,.crumb{display:none!important}.wrap{display:block;padding:0}.card{border:0;padding:0}
 .has main>*:not(#out){display:none}.docs li,.steps li,tr{break-inside:avoid}h3,h4{break-after:avoid}.rs .b,.msg{display:none}a{color:inherit;text-decoration:none}.steps.now li:before,.m-o{background:#fff;color:var(--ink)}.m-o{border-width:2px}
 }
+/* 広告の枠。公式の案内と見分けがつくように点線 */
+.ad{border:2px dashed var(--ink)}.adl{margin:0 0 8px;font-size:.95rem}.adn{font-size:.9rem;margin-bottom:0}
