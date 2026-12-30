@@ -10,9 +10,9 @@ var Q=[
 {k:'owner',t:'車検証の「所有者」は誰ですか？',h:'「使用者」ではなく「所有者」の欄です。小さい電子車検証は、表に所有者の名前が出ません。一緒にもらった「自動車検査証記録事項」の紙か、車検証閲覧アプリで見ます。',o:[['self','自分'],['family','家族（健在）'],['dead','亡くなった人'],['company','ローン会社・販売店・リース会社'],['unknown','まだ見ていない・分からない']]},
 {k:'will',t:'その家族は、自分で「売る」と決められますか？',h:'認知症などで、本人が売ることを理解して決めるのがむずかしい場合は「むずかしい」を選びます。',o:[['yes','決められる'],['no','むずかしい・分からない']],show:function(a){return a.owner==='family'}},
 {k:'pay',t:'その車の支払いは？',h:'契約書か、ローン会社の会員ページで見ます。',o:[['done','払い終わった'],['left','残っている・分からない'],['residual','残価設定型・リース']],show:function(a){return a.owner==='company'}},
-{k:'addr',t:'車検証の住所と、所有者の今の住民票の住所は？',h:'車検証を作った後に、何回引っ越したかで選びます。',o:[['same','同じ'],['one','違う。引っ越しは1回'],['two','違う。引っ越しは2回以上'],['label','引っ越していないが、町名や番地の表し方が変わった（住居表示）'],['unknown','分からない']],show:mine},
+{k:'addr',t:'車検証の住所と、所有者の今の住民票の住所は？',h:'車検証を作った後に、何回引っ越したかで選びます。小さい電子車検証は、表に所有者の住所も出ません。「自動車検査証記録事項」の紙か、車検証閲覧アプリで見ます。',o:[['same','同じ'],['one','違う。引っ越しは1回'],['two','違う。引っ越しは2回以上'],['label','引っ越していないが、町名や番地の表し方が変わった（住居表示）'],['unknown','分からない']],show:mine},
 {k:'name',t:'所有者の名字や名前は、車検証と同じですか？',h:'結婚などで変わった場合は「変わった」です。',o:[['same','同じ'],['changed','変わった']],show:mine},
-{k:'shaken',t:'車検は？',h:'フロントガラスのシールか、「自動車検査証記録事項」の「有効期間の満了する日」で見ます。',o:[['ok','2か月より長く残っている'],['soon','2か月以内に切れる'],['gone','切れている'],['unknown','分からない']]},
+{k:'shaken',t:'車検は？',h:'フロントガラスのシールか、「自動車検査証記録事項」の「有効期間の満了する日」で見ます。紙が前の車検の時の物なら、シールかアプリで見ます。',o:[['ok','2か月より長く残っている'],['soon','2か月以内に切れる'],['gone','切れている'],['unknown','分からない']]},
 {k:'buyer',t:'売る店は決まっていますか？',h:'',o:[['yes','決まっている'],['no','まだ']]}
 ];
 /* g: A=自分が取りに行く B=家か車の中で探す C=用紙は店が出し、自分が書く X=会社が用意する / m: o=公式の一覧 s=店が求める例 c=場合による */
@@ -48,6 +48,8 @@ coset:{n:'会社の譲渡証明書・印鑑証明書・委任状',g:'X',m:'o',w:
 cook:{n:'所有者になっている会社の承諾',g:'X',m:'o',w:'車検証の所有者になっている会社',t:'軽自動車も、使う人と所有者が違う時は、先に所有者に確かめるよう案内されています。',s:['ksell','kloan']},
 kansai:{n:'払い終わったことが分かる書類',g:'B',m:'s',w:'ローン会社から届いた物',t:'「完済証明書」「契約終了のお知らせ」など、名前は会社で違います。軽自動車の案内にある例で、普通車も会社に聞きます。',s:['gk']}
 };
+/* B を「車の中」と「家」に分けて出すための印 */
+var CAR=['shaken','jibai','recy'];
 var G={A:'自分が取りに行く物',B:'家か車の中で探す物',C:'店が用紙を出し、自分が書く物',X:'会社に用意してもらう物'};
 var M={o:'公式の一覧',s:'店が求める例',c:'場合による'};
 function visible(a){return Q.filter(function(q){return !q.show||q.show(a)})}
@@ -167,6 +169,6 @@ function plan(input){
   r.link=[];if(a.owner==='company'||a.owner==='unknown')r.link.push(['shoyusha','車検証の所有者の見方とローン']);if(a.owner==='dead'||a.owner==='family'||a.name==='changed')r.link.push(['meigi','名義が違う車を売る']);if(addrPaper||a.addr==='unknown')r.link.push(['hikkoshi','引っ越しで住所が違う時']);if(gone||a.shaken==='soon')r.link.push(['shaken-gire','車検切れ・もうすぐ切れる車を売る']);if(!f)r.link.push(['kei','軽自動車を売る時の書類']);r.link.push(['keiyaku','契約の前に確かめる事']);
   return r;
 }
-var api={SRC:SRC,Q:Q,DOC:DOC,G:G,M:M,visible:visible,clean:clean,missing:missing,label:label,plan:plan};
+var api={CAR:CAR,SRC:SRC,Q:Q,DOC:DOC,G:G,M:M,visible:visible,clean:clean,missing:missing,label:label,plan:plan};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.KURUMA=api;
 })(typeof window!=='undefined'?window:this);

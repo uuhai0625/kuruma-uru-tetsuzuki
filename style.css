@@ -43,15 +43,14 @@ footer{background:var(--soft);color:var(--sub);font-size:.88rem;padding:18px 0 2
 .road{background:var(--road);color:#fff;border-radius:14px;padding:28px 30px 30px}
 .road :focus-visible{outline-color:#fff}.road .note,.road .hint{color:#e6e9eb}.road a{color:#fff}
 .cta .b{border-color:#fff}.cta .b.p{background:#fff;color:var(--g)}.cta .b.p:hover{background:var(--soft)}
-/* 質問が出る前と後で、下の文が動かないように */
-@media(scripting:enabled){.tool .road{min-height:376px}}
 /* 質問 */
 .no{margin:0 0 2px;font-weight:700;font-size:.95rem}
+.hd .no,.sy{display:inline-block}.sy{margin:0 0 2px 12px;font-size:.88rem;color:#e6e9eb}
 .qt{font-size:1.45rem;line-height:1.5;margin:0 0 6px;text-wrap:balance}
 .hint{font-size:.95rem;line-height:1.7;margin:0 0 6px}
 .opts{display:grid;gap:10px;margin-top:18px}
 .opt{font:inherit;font-weight:700;text-align:left;line-height:1.5;color:var(--text);background:#fff;border:2px solid transparent;border-radius:8px;min-height:56px;padding:12px 18px;cursor:pointer}
-@media(hover:hover){.opt:hover{box-shadow:0 0 0 3px var(--y)}}
+@media(hover:hover){.opt:not(.plate):hover{background:#dfe5e8}}
 .pv{display:block;font-size:.85rem;font-weight:400;letter-spacing:0}
 /* ナンバープレート。上の2つの丸は留め具 */
 .plate,.opt.plate{--c:var(--g);--bg:#fff;color:var(--c);border:3px solid var(--c);border-radius:12px;box-shadow:0 0 0 3px var(--bg);
@@ -94,10 +93,53 @@ summary{cursor:pointer;padding:8px 0;font-size:.95rem;line-height:1.6}
 .ask,.say{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;background:var(--soft);border-radius:8px;padding:16px 18px;margin:0 0 12px}
 .msg{margin:6px 0 0}.msg:empty{display:none}.row{display:flex;flex-wrap:wrap;gap:12px;margin-top:8px}
 .warn{border-left:6px solid var(--red);padding:4px 0 4px 18px;margin:0 0 40px}.warn p{margin:0}.warn .src{margin-top:6px}
-.chain{display:flex;gap:26px;margin:14px 0}.chain p{flex:1;margin:0;background:var(--soft);border-radius:8px;padding:12px 14px;font-size:.9rem;line-height:1.5;position:relative}.chain span{display:block;font-weight:700;font-size:1.1rem}
-.chain p+p:before{content:"";position:absolute;left:-26px;top:50%;width:26px;border-top:3px dashed var(--road)}
 /* 広告の枠。公式の案内と見分けがつくように点線 */
 .ad{border:2px dashed var(--sub);border-radius:8px;padding:20px 22px}.adl{margin:0 0 8px;font-size:.95rem}.adn{font-size:.9rem;margin-bottom:0}
+/* 車検証の図。青みは普通車、緑みは軽の紙の色 */
+#f{display:grid;grid-template-columns:minmax(0,1fr)}
+.paper{--p:#eaf4fa;--pl:#8fb2c4;background:var(--p);color:var(--text);border-radius:3px;padding:10px 12px 8px;margin-top:16px;outline:1px solid var(--pl);outline-offset:-5px}
+.paper.kei{--p:#ecf6e6;--pl:#98b98a}
+.paper p{margin:0}.pt{font-family:"Hiragino Mincho ProN","BIZ UDPMincho","Yu Mincho",serif;font-size:1rem;letter-spacing:.42em;text-align:center;line-height:1.6}
+.pr{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);border:1px solid var(--pl);border-bottom:0;font-size:.88rem;line-height:1.5}
+.pr:last-of-type,.pr:nth-last-child(2){border-bottom:1px solid var(--pl)}
+.pk,.pv2{padding:4px 8px}.pk{overflow-wrap:anywhere;border-right:1px solid var(--pl)}.pv2{font-weight:700;overflow-wrap:anywhere}
+.pr.off{color:#5b6a72}.pr.done .pv2{color:var(--g)}
+.pr.lit{background:var(--y);font-weight:700;box-shadow:0 0 0 3px var(--y);position:relative}.pr.lit .pv2:before{content:"";display:inline-block;border:6px solid transparent;border-right:9px solid var(--text);border-left:0;margin-right:7px}
+.pn{font-size:.88rem;line-height:1.5;padding-top:6px;color:#46535a}
+@media(max-width:860px){.opt.plate{aspect-ratio:auto;min-height:84px}}
+@media(min-width:861px){#f:has(.paper){grid-template:"h p" auto "o p" auto "r p" 1fr/minmax(0,1.1fr) minmax(0,1fr);column-gap:28px}#f:has(.paper) .hd{grid-area:h}#f:has(.paper) .opts{grid-area:o}#f:has(.paper) .rest{grid-area:r}.paper{grid-area:p;align-self:start;margin-top:6px;padding:16px 18px 12px}.pr{font-size:.88rem}.pk,.pv2{padding:7px 8px}.tool .opt.plate{font-size:1.75rem;aspect-ratio:auto;min-height:116px;padding:28px 4px 8px;letter-spacing:.03em}.opts.two{gap:16px}}
+/* 書類がある場所。道の白い点線でつなぐ */
+.ico{width:56px;height:44px;flex:none}.ico .i0{fill:var(--i0,#fff)}.ico .i1{fill:var(--i1,var(--y))}.ico .i2{fill:var(--i2,var(--road))}
+.gh{display:flex;align-items:center;gap:12px;font-size:1.08rem;border-bottom:3px solid var(--road);padding-bottom:6px;--i0:var(--road);--i1:var(--y);--i2:#fff}
+.stops+.note{margin:0 0 14px}.stops{list-style:none;display:flex;margin:0 0 8px;padding:14px 6px 12px;background:var(--road);border-radius:12px;position:relative}
+.stops:before{content:"";pointer-events:none;position:absolute;left:18px;right:18px;top:61px;border-top:3px dashed #fff}
+.stops li{flex:1 1 0;min-width:0;margin:0}.stops a{display:flex;flex-direction:column;align-items:center;color:#fff;text-decoration:none;font-size:.88rem;line-height:1.5;text-align:center;border-radius:6px}
+.stops a:hover .sl{text-decoration:underline}.stops :focus-visible{outline-color:#fff}
+.stops .ico{width:52px;height:41px}.sl{font-weight:700;margin-top:14px}.stops .ok .ico{--i0:var(--y);--i1:#fff}.stops .ok .sn{color:var(--y);font-weight:700}
+/* 住所のつながり。帯の長さ=載っている範囲 */
+.link{margin:16px 0;background:var(--soft);border-radius:10px;padding:16px 14px}.lr{display:grid;grid-template-columns:repeat(3,1fr);position:relative;margin-bottom:12px;--i0:var(--road);--i1:var(--g);--i2:var(--y)}
+.lr p{margin:0;text-align:center;font-size:.88rem;line-height:1.45}.lr b{display:block;font-size:1.1rem}.lr svg{display:block;margin:0 auto}
+.lr:before{content:"";position:absolute;left:24%;right:24%;top:24px;border-top:3px dashed var(--road);clip-path:polygon(0 0,38% 0,38% 100%,62% 100%,62% 0,100% 0,100% 100%,0 100%)}
+.lk{margin:14px 0 0;font-size:.88rem;font-weight:700}.lb{margin:8px 0 0;background:var(--y);box-shadow:inset 0 0 0 2px var(--road);border-radius:6px;padding:6px 12px;font-size:.88rem;line-height:1.45}.lb b{display:block}.lb.s2{margin-left:33.4%;background:#fff;box-shadow:inset 0 0 0 2px var(--road)}
+.gh .ico,.stops .ico{--i2:var(--road)}.gh .ico{--i2:#fff}
+/* 所有者の欄がある紙・ない紙。大きさの比はA4と電子車検証の実寸 */
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0 6px}.three p{margin:0;text-align:center;font-size:.88rem;line-height:1.5}.three b{display:block}.three svg{display:block;width:100%;max-width:170px;margin:0 auto 8px}
+.three .s{fill:#eaf4fa;stroke:var(--road);stroke-width:1.5}.three .l{stroke:#a9bfca;stroke-width:1.5}.three .t{stroke:var(--road);stroke-width:2.5}.three .y{fill:var(--y);stroke:var(--text);stroke-width:1.2}
+.yes{color:var(--g);font-weight:700}.no2{color:var(--red);font-weight:700}
+/* 軽と普通車の紙の差 */
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:12px;background:var(--road);border-radius:12px;padding:16px 14px;margin:16px 0 6px}.cmp p{margin:0 0 12px}
+.pl{background:#fff;color:var(--g);border-radius:6px;text-align:center;font-weight:700;padding:4px;box-shadow:inset 0 0 0 2px #fff,inset 0 0 0 4px var(--g)}.pl.k{background:var(--y);color:#111;box-shadow:inset 0 0 0 2px var(--y),inset 0 0 0 4px #111}
+.sh{list-style:none;margin:0;padding:0}.sh li{margin:0 0 6px;background:#fff;border-radius:2px;padding:8px 10px;font-weight:700;font-size:.92rem;line-height:1.45;overflow-wrap:anywhere}.sh small{display:block;font-weight:400;font-size:.88rem}.sh .if{background:none;color:#fff;outline:2px dashed #fff;outline-offset:-2px}
+/* 旧姓と今の名前をつなぐ */
+.join{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--soft);border-radius:10px;padding:16px 10px;margin:16px 0 6px;align-items:center}.join .jp{margin:0;background:#fff;box-shadow:inset 0 0 0 2px var(--road);padding:14px 6px;text-align:center;font-size:.9rem;line-height:1.5}.jp b,.jp span,.jp small{display:block;overflow-wrap:anywhere}.jp small{font-size:.88rem}.join .y{background:var(--y);padding:22px 6px;margin:0 -6px;position:relative}
+/* 期限の前と後 */
+.tl{background:var(--soft);border-radius:10px;padding:14px 12px;margin:16px 0 6px;position:relative}.tl p{margin:0;line-height:1.45}.tm{text-align:center;font-weight:700;font-size:.92rem}.th,.tr{display:grid;grid-template-columns:1fr 1fr;gap:0 10px;text-align:center}.th{font-size:.9rem;font-weight:700;padding:6px 0 4px;border-bottom:3px dashed var(--road)}
+.tn{grid-column:1/-1;text-align:left;font-size:.92rem;padding:10px 0 4px}.on,.of{border-radius:6px;padding:8px 6px;font-weight:700;font-size:.92rem}.on{background:var(--g);color:#fff}.of{background:#fff;box-shadow:inset 0 0 0 2px var(--red);color:var(--red)}
+/* MJの絵 */
+.pic{margin:12px 0 4px}.pic img{display:block;width:100%;max-width:300px;height:auto;border-radius:10px}.pic figcaption{font-size:.88rem;color:var(--sub);line-height:1.6;margin-top:4px}
+/* 質問が出る前と後で、下の文が動かないように(幅ごとの1問目の高さ) */
+@media(scripting:enabled){.tool .road{min-height:370px}@media(max-width:1023px){.tool .road{min-height:454px}}@media(max-width:860px){.tool .road{min-height:562px}}@media(max-width:560px){.tool .road{min-height:541px}}@media(max-width:340px){.tool .road{min-height:584px}}}
+.ready{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr);gap:16px;align-items:center;margin:18px 0 14px}.ready p{margin:0;font-size:.95rem;line-height:1.7}.ready b{display:block}.ready .pic{margin:0}
 .menu,.top{display:none}
 .has .wrap{grid-template-columns:minmax(0,1fr)}.has nav{position:static}.has nav ul{columns:3}
 @media(max-width:860px){
@@ -105,15 +147,14 @@ summary{cursor:pointer;padding:8px 0;font-size:.95rem;line-height:1.6}
 h1{font-size:1.55rem}.cols{display:block}.row .b{flex:1 1 100%;text-align:center}
 }
 @media(max-width:560px){
-.tool .road{min-height:292px}
 .in{padding:0 16px}h2,.rs>h3{font-size:1.3rem}.lead{font-size:1rem}.date{margin-bottom:16px}
 .road{margin-left:-16px;margin-right:-16px;border-radius:0;padding:20px 16px 22px}.qt{font-size:1.3rem}
-.opts.two{gap:14px}.opt.plate{font-size:1.4rem;padding:20px 2px 4px}.opt.plate small{font-size:.8rem}
+.opts.two{gap:14px}.opt.plate{font-size:1.4rem;padding:20px 2px 4px}.opt.plate small{font-size:.88rem}
 .head{font-size:1.08rem}.today{padding:8px 16px 14px}.today li{font-size:1.08rem}
 table{font-size:.88rem}th,td{padding:9px 8px 9px 0}
-.chain{flex-direction:column;gap:22px}.chain p+p:before{left:24px;top:-22px;width:0;height:22px;border-top:0;border-left:3px dashed var(--road)}
 }
 @media print{
+.lb,.on,.of,.cmp,.join .y,.pl,.th{-webkit-print-color-adjust:exact;print-color-adjust:exact}.link,.cmp,.join,.tl,.three{break-inside:avoid}
 body{background:#fff;font-size:10.5pt;line-height:1.5}header,footer,nav,.np,.skip,.crumb{display:none!important}.wrap,.cols{display:block;padding:0;margin:0}.road{background:none;color:#000;padding:0;margin:0}.road .note,.road .hint{color:#000}.po{display:block;margin:0;font-size:9.5pt}.opt{border-color:#000}
 .has main>*:not(#out){display:none}.docs li,.steps li,tr,.today{break-inside:avoid}h3,h4{break-after:avoid}a{color:inherit;text-decoration:none}
 .plate{background:none!important;--c:#000;box-shadow:none}.steps li:before,.m-o{background:#fff;color:#000;border:1px solid #000;line-height:30px}.m-o{line-height:1.6;border-width:2px}.docs li{padding:6px 0}.rs{margin-bottom:10px}.rs .b,.msg{display:none}.rs>h3{font-size:13pt;margin:10px 0 4px}h4{margin:8px 0 0}.docs p,.docs .src,.note,summary{font-size:9.5pt;line-height:1.45}.docs label{font-size:11pt}.docs input{width:16px;height:16px}.docs p{padding-left:28px}.head{font-size:11.5pt}.today{margin:8px 0;padding:6px 16px 8px}.today h3{margin:0 0 4px}.today li{font-size:11.5pt;margin:0 0 4px}.steps li{padding-bottom:8px}.steps li:before{width:24px;height:24px;line-height:22px}.steps li:after{display:none}.steps li{padding-left:34px}.ask{padding:0;margin:0}.lim{margin:6px 0}
